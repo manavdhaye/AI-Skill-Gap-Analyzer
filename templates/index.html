@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSync AI | Skill Gap Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <main class="container">
+        <section class="landing-hero" id="input-section">
+            
+            <div class="hero-text-content">
+                <div class="ai-badge"><i class="ph-fill ph-sparkle"></i> Powered by LangGraph Agents</div>
+                <h1 class="project-title">SkillSync <span class="gradient-text">AI</span></h1>
+                <p class="project-tagline">Bridge the gap between your current skills and your dream job.</p>
+                <p class="project-desc">Upload your resume and the target job description. Our multi-agent AI system will analyze your profile, uncover critical missing skills, and generate a personalized learning roadmap.</p>
+                
+                <ul class="feature-list">
+                    <li><i class="ph-fill ph-check-circle" style="color: var(--success);"></i> Deep Resume Parsing & Normalization</li>
+                    <li><i class="ph-fill ph-check-circle" style="color: var(--success);"></i> ATS-Grade Match Scoring</li>
+                    <li><i class="ph-fill ph-check-circle" style="color: var(--success);"></i> Actionable Project & Course Roadmaps</li>
+                </ul>
+            </div>
+
+            <div class="hero-form-wrapper">
+                <div class="card glass-form">
+                    <h2><i class="ph ph-rocket-launch"></i> Start Analysis</h2>
+                    <form id="analyzer-form">
+                        
+                        <div class="form-group">
+                            <label>1. Upload Resume (PDF)</label>
+                            <div class="file-upload-wrapper">
+                                <input type="file" id="resume" name="resume" accept=".pdf" required class="file-input-hidden">
+                                <div class="file-upload-display" id="file-display">
+                                    <i class="ph ph-upload-simple" style="font-size: 2.5rem; color: var(--primary);"></i>
+                                    <p>Click to browse or drag PDF here</p>
+                                    <span class="file-name-pill hidden" id="file-name-display"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="jd">2. Target Job Description</label>
+                            <textarea id="jd" name="jd" rows="5" placeholder="Paste the job requirements, skills, and qualifications here..." required></textarea>
+                        </div>
+                        
+                        <button type="submit" id="submit-btn" class="glow-button">Analyze My Profile <i class="ph-bold ph-arrow-right"></i></button>
+                    </form>
+                    
+                    <div id="loading" class="hidden">
+                        <div class="spinner"></div>
+                        <p class="loading-text">AI Agents are analyzing your profile...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="results-dashboard" class="hidden">
+            
+            <button id="reset-btn" class="back-button"><i class="ph-bold ph-arrow-left"></i> Analyze Another Role</button>
+            
+            <div class="hero-section card">
+                <div class="hero-content">
+                    <h1>Match Score</h1>
+                    <div class="huge-score" id="overall-score">0%</div>
+                    <div class="tag" id="skill-level" style="font-size: 1rem; margin-bottom: 10px;">Evaluating...</div>
+                    <p class="confidence">AI Confidence Score: <span id="confidence-score" style="color: white; font-weight: bold;">0.0</span></p>
+                </div>
+                <div class="hero-message" id="alignment-text">
+                    </div>
+            </div>
+
+            <div class="grid-2-col">
+                <div class="card">
+                    <h2><i class="ph ph-trend-up"></i> Skill Progress</h2>
+                    <p class="progress-text" style="color: var(--text-muted); margin-bottom: 10px;"><span id="skills-count" style="color: white; font-weight: bold;">0 / 0</span> required skills verified</p>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill fill-primary" id="main-progress" style="width: 0%;"></div>
+                    </div>
+                    
+                    <div class="next-goal-alert">
+                        <strong>🎯 Next Goal:</strong> <span id="next-milestone">Loading...</span>
+                    </div>
+
+                    <div style="height: 180px; margin-top: 20px;">
+                        <canvas id="progressChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2><i class="ph ph-chart-polar"></i> Analytics Breakdown</h2>
+                    
+                    <div class="breakdown-item">
+                        <div class="bd-label"><span>Technical Skills</span> <span id="txt-skill-score">0/70</span></div>
+                        <div class="progress-bar-bg mini"><div class="progress-bar-fill fill-info" id="bar-skill" style="width: 0%;"></div></div>
+                    </div>
+                    
+                    <div class="breakdown-item">
+                        <div class="bd-label"><span>Education Match</span> <span id="txt-edu-score">0/30</span></div>
+                        <div class="progress-bar-bg mini"><div class="progress-bar-fill fill-success" id="bar-edu" style="width: 0%;"></div></div>
+                    </div>
+                    
+                    <div class="breakdown-item">
+                        <div class="bd-label"><span>Achievement Bonus</span> <span id="txt-bonus-score">0/15</span></div>
+                        <div class="progress-bar-bg mini"><div class="progress-bar-fill fill-warning" id="bar-bonus" style="width: 0%;"></div></div>
+                    </div>
+
+                    <div style="height: 180px; margin-top: 10px;">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2-col">
+                <div class="card match-card">
+                    <h2><i class="ph ph-check-circle" style="color: var(--success);"></i> Matched Skills</h2>
+                    <div class="tags-container" id="matched-skills"></div>
+                </div>
+                <div class="card missing-card">
+                    <h2><i class="ph ph-x-circle" style="color: var(--danger);"></i> Missing Skills</h2>
+                    <div class="tags-container" id="missing-skills"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><i class="ph ph-map-trifold"></i> AI Learning Roadmap</h2>
+                <div class="timeline" id="roadmap-container">
+                    </div>
+            </div>
+
+            <div class="card">
+                <h2><i class="ph ph-lightbulb"></i> Recommended Projects</h2>
+                <div class="projects-grid" id="projects-container">
+                    </div>
+            </div>
+
+            <details class="profile-expander card">
+                <summary>🔽 View Extracted Candidate Profile & Tips</summary>
+                <div class="profile-content">
+                    <p style="margin-bottom: 20px;"><strong>Education Gap Flag:</strong> <span id="edu-gap" style="color: var(--warning);"></span></p>
+                    <div style="height: 250px; width: 100%; max-width: 500px; margin-bottom: 20px;">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                    <h4>Resume Optimization Tips:</h4>
+                    <ul id="resume-tips" style="padding-left: 20px;"></ul>
+                </div>
+            </details>
+
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
