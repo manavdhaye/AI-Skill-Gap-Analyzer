@@ -153,7 +153,7 @@ Resume Upload → Text Extraction → Profile Extraction
 ### 1. Clone Repository
 
 ```bash
-git clone https://github.com/your-username/skill-gap-analyzer.git
+git clone https://github.com/manavdhaye/AI-Skill-Gap-Analyzer
 cd skill-gap-analyzer
 ```
 
